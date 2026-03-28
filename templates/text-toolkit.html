@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Text Toolkit - MasterTools Neon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #f8fafc; color: #1e293b; }
+        .neon-card { background: white; border-radius: 2.5rem; border: 2px solid transparent; transition: 0.3s; box-shadow: 0 10px 40px rgba(0,0,0,0.02); }
+        .neon-card:hover { border-color: #a855f7; box-shadow: 0 0 20px rgba(168, 85, 247, 0.15); }
+        .neon-btn { background: #a855f7; color: white; transition: 0.3s; border-radius: 1rem; padding: 10px 20px; font-weight: bold; }
+        .neon-btn:hover { background: #9333ea; transform: translateY(-2px); }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+    <div class="max-w-4xl mx-auto">
+        <a href="/" class="text-slate-400 hover:text-purple-600 mb-8 inline-block transition">← الرئيسية</a>
+        
+        <div class="neon-card p-10">
+            <h1 class="text-4xl font-black mb-6 text-slate-800 text-center">Smart Text <span class="text-purple-600">Toolkit</span> 📝</h1>
+            
+            <textarea id="mainInput" class="w-full h-64 bg-slate-50 rounded-3xl p-6 border-2 border-slate-100 outline-none focus:border-purple-300 transition text-lg mb-6" placeholder="أدخل النص هنا..."></textarea>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <button onclick="transform('upper')" class="neon-btn text-sm">UPPERCASE</button>
+                <button onclick="transform('lower')" class="neon-btn text-sm">lowercase</button>
+                <button onclick="transform('clean')" class="neon-btn text-sm">تنظيف النص</button>
+                <button onclick="transform('slug')" class="neon-btn text-sm">Text to Slug</button>
+            </div>
+
+            <div class="bg-purple-50 p-6 rounded-3xl flex justify-around text-purple-800 font-bold">
+                <span>الكلمات: <span id="wordCount">0</span></span>
+                <span>الحروف: <span id="charCount">0</span></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const input = document.getElementById('mainInput');
+        
+        input.addEventListener('input', () => {
+            const text = input.value.trim();
+            document.getElementById('wordCount').innerText = text ? text.split(/\s+/).length : 0;
+            document.getElementById('charCount').innerText = text.length;
+        });
+
+        function transform(type) {
+            let val = input.value;
+            if (type === 'upper') input.value = val.toUpperCase();
+            if (type === 'lower') input.value = val.toLowerCase();
+            if (type === 'clean') input.value = val.replace(/\s+/g, ' ').trim();
+            if (type === 'slug') input.value = val.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MasterTools - المساعد الرقمي الذكي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* الخلفية بيضاء ناصعة بالكامل */
+        body { background: #ffffff; color: #1e293b; font-family: 'Inter', sans-serif; overflow-x: hidden; margin: 0; }
+        
+        /* حاوية السائل الأسود العضوي */
+        .liquid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 600px; /* الارتفاع الذي يغطي منطقة الهيدر */
+            z-index: -1; /* خلف العناصر الرئيسية */
+            filter: url('#gooey'); /* تطبيق تأثير السائل */
+            overflow: hidden;
+        }
+
+        /* الأشكال السائلة السوداء */
+        .blob {
+            position: absolute;
+            background: #000000; /* لون السائل أسود */
+            border-radius: 50%;
+            opacity: 0.95;
+        }
+
+        .glass-nav {
+            background: rgba(134, 134, 134, 0.575); /* لون أسود شفاف */
+            backdrop-filter: blur(12px); /* تأثير الضبابية */
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(95, 95, 95, 0.527); /* إطار خفيف جداً لإعطاء عمق */
+            transition: all 0.3s ease;
+        }
+
+        /* تغيير ألوان النصوص داخل البار لتكون واضحة فوق الأسود */
+        .nav-link {
+            color: rgba(255, 255, 255, 0.7);
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            color: #ffffff;
+        }
+
+        .nav-logo {
+            color: #ffffff !important;
+        }
+
+        /* حركات عشوائية وبطيئة لتدفق السائل */
+        @keyframes drift {
+            0%, 100% { transform: translateY(0) translateX(0) scale(1); }
+            50% { transform: translateY(30px) translateX(15px) scale(1.05); }
+        }
+
+        /* تأثير ظهور العناصر تدريجياً */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn { animation: fadeInUp 0.6s ease-out forwards; }
+
+        .blob {
+        /* ... (الأكواد السابقة) ... */
+        transition: transform 0.2s ease-out; /* حركة ناعمة تستغرق 0.2 ثانية */
+        will-change: transform; /* تحسين الأداء عبر إخبار المتصفح بنية الحركة */
+        }
+
+        /* تنسيق الكروت النيون لتبرز فوق البياض والسواد */
+        .neon-card { 
+            background: #cccccc7a; 
+            border-radius: 2.5rem; 
+            border: 2px solid #9c9c9c8f;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.04);
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* تأثيرات النيون القوية عند الحوم */
+        .neon-purple:hover { border-color: #9422ff; box-shadow: 0 0 40px rgba(168, 85, 247, 0.2); transform: translateY(-12px); }
+        .neon-blue:hover { border-color: #2377ff; box-shadow: 0 0 40px rgba(59, 130, 246, 0.2); transform: translateY(-12px); }
+        .neon-red:hover { border-color: #e92323; box-shadow: 0 0 40px rgba(239, 68, 68, 0.2); transform: translateY(-12px); }
+
+        .icon-box { transition: transform 0.3s ease; }
+        .neon-card:hover .icon-box { transform: scale(1.1) rotate(8deg); }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="liquid-overlay">
+        <div class="blob w-96 h-96 left-[-10%] top-[50px] animate-[drift_8s_infinite]"></div>
+        <div class="blob w-80 h-80 left-[25%] bottom-[-20px] animate-[drift_10s_infinite_alt]"></div>
+        <div class="blob w-[500px] h-[500px] left-[50%] top-[30px] animate-[drift_9s_infinite]"></div>
+        <div class="blob w-72 h-72 left-[80%] top-[0px] animate-[drift_7s_infinite_alt]"></div>
+        <div class="blob w-60 h-60 left-[95%] bottom-[60px] animate-[drift_11s_infinite]"></div>
+    </div>
+
+    <svg xmlns="http://www.w3.org/2000/svg" version="1.1" style="display:none;">
+        <defs>
+            <filter id="gooey">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="18" result="blur" />
+                <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -10" result="goo" />
+                <feBlend in="SourceGraphic" in2="goo" />
+            </filter>
+        </defs>
+    </svg>
+
+        <nav class="max-w-6xl mx-auto glass-nav rounded-[2rem] p-5 mb-16 flex justify-between items-center sticky top-4 z-50 shadow-2xl">
+            <div class="text-2xl font-black nav-logo tracking-tighter">
+                MASTER<span class="text-purple-700">TOOLS</span>
+            </div>
+
+            <div class="hidden md:flex gap-8 font-bold text-sm">
+                <a href="/" class="text-purple-600">الرئيسية</a>
+                <a href="/tools/text-toolkit" class="nav-link">أدوات النصوص</a>
+                <a href="/tools/merge-pdf" class="nav-link">أدوات PDF</a>
+            </div>
+
+            <a href="#tools" class="bg-white text-black px-6 py-2.5 rounded-full text-sm font-bold hover:bg-purple-500 hover:text-white transition">
+                ابدأ الآن
+            </a>
+        </nav>
+
+    <header class="max-w-4xl mx-auto text-center mb-40 pt-16 animate-fadeIn relative z-10">
+        <h1 class="text-5xl md:text-7xl font-black   text-slate-600 mb-8 leading-tight">
+            أدواتك الرقمية بلمسة <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-500">احترافية</span>
+        </h1>
+        <p class="text-slate-600 text-xl font-medium leading-relaxed max-w-2xl mx-auto">
+            منصة MasterTools توفر لك السرعة والخصوصية المطلقة. جميع معالجات الـ PDF والنصوص تتم داخل جهازك بأحدث تقنيات الويب.
+        </p>
+    </header>
+
+    <main id="tools" class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 mb-32 relative z-10">
+        
+        <a href="/tools/text-toolkit" class="neon-card neon-purple p-10 block group animate-fadeIn" style="animation-delay: 0.1s;">
+            <div class="icon-box w-16 h-16 bg-purple-50 rounded-2xl flex items-center justify-center text-4xl mb-8 group-hover:bg-purple-100">📝</div>
+            <h3 class="text-2xl font-black mb-4 text-slate-800">Text Toolkit</h3>
+            <p class="text-slate-500 leading-relaxed">نظف نصوصك، حول حالتها، واحسب الكلمات والرموز في لحظة وبخصوصية تامة.</p>
+        </a>
+
+        <a href="/tools/excel-to-json" class="neon-card neon-blue p-10 block group animate-fadeIn" style="animation-delay: 0.2s;">
+            <div class="icon-box w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center text-4xl mb-8 group-hover:bg-blue-100">📊</div>
+            <h3 class="text-2xl font-black mb-4 text-slate-800">Excel to JSON</h3>
+            <p class="text-slate-500 leading-relaxed">حول جداول البيانات المعقدة إلى كود برمجي نظيف يدعم اللغة العربية بضغطة زر واحدة.</p>
+        </a>
+
+        <a href="/tools/merge-pdf" class="neon-card neon-red p-10 block group animate-fadeIn" style="animation-delay: 0.3s;">
+            <div class="icon-box w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center text-4xl mb-8 group-hover:bg-red-100">📄</div>
+            <h3 class="text-2xl font-black mb-4 text-slate-800">PDF Suite Pro</h3>
+            <p class="text-slate-500 leading-relaxed">مجموعة ادوات متكاملة ,يمكنك رفع ازيد من 10 ملفات PDF TOOLS.</p>
+        </a>
+
+    </main>
+
+    <footer class="max-w-6xl mx-auto border-t border-slate-100 pt-12 pb-16 text-center relative z-10">
+        <div class="flex justify-center gap-10 mb-8 font-bold text-slate-400">
+            <a href="/privacy" class="hover:text-purple-600 transition">الخصوصية</a>
+            <a href="/terms" class="hover:text-purple-600 transition">الشروط</a>
+        </div>
+        <p class="text-slate-400 text-sm font-bold uppercase tracking-widest">© 2026 MASTERTOOLS —ALL rights reserved |Created by Mokhtar</p>
+    </footer>
+
+<script>
+        const blobs = document.querySelectorAll('.blob');
+
+        document.addEventListener('mousemove', (e) => {
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+
+            // حساب المسافة من المركز
+            const moveX = (mouseX / windowWidth) - 0.5;
+            const moveY = (mouseY / windowHeight) - 0.5;
+
+            blobs.forEach((blob, index) => {
+                // جعل كل بقعة تتحرك بسرعة وعمق مختلف (تأثير Parallax)
+                const factor = (index + 1) * 20; 
+
+                const translateX = moveX * factor;
+                const translateY = moveY * factor;
+
+                // إضافة دوران بسيط (rotate) لزيادة واقعية السائل
+                const rotate = moveX * 10;
+
+                blob.style.transform = `translate(${translateX}px, ${translateY}px) rotate(${rotate}deg) scale(${1 + (Math.abs(moveY) * 0.05)})`;
+            });
+        });
+    </script> 
+
+</body>
+</html>

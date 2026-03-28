@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Excel to JSON - MasterTools Neon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;900&display=swap" rel="stylesheet">
+    <style>
+        body { background: #f8fafc; color: #1e293b; font-family: 'Inter', sans-serif; }
+        
+        .neon-card { 
+            background: white; 
+            border-radius: 2.5rem; 
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.03);
+        }
+        .neon-card:hover { 
+            border-color: #3b82f6; 
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.15); 
+        }
+
+        .drop-zone { 
+            border: 2px dashed #dbeafe; 
+            border-radius: 2rem; 
+            transition: 0.3s; 
+            background: #fdfeff;
+        }
+        .drop-zone:hover { 
+            background: #eff6ff; 
+            border-color: #3b82f6; 
+        }
+
+        /* تحسين مظهر الكود الناتج */
+        pre {
+            direction: ltr;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        
+        .btn-neon {
+            background: #3b82f6;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            transition: 0.3s;
+        }
+        .btn-neon:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+
+    <div class="max-w-4xl mx-auto">
+        <a href="/" class="text-slate-400 hover:text-blue-600 mb-8 inline-flex items-center font-bold transition">
+            <span class="ml-2">←</span> العودة للرئيسية
+        </a>
+
+        <div class="neon-card p-10 md:p-16">
+            <header class="text-center mb-12">
+                <div class="inline-block w-20 h-20 bg-blue-50 rounded-3xl flex items-center justify-center text-5xl mb-6 shadow-inner">📊</div>
+                <h1 class="text-4xl font-black text-slate-900 mb-4">
+                    Excel to <span class="text-blue-500">JSON</span>
+                </h1>
+                <p class="text-slate-500 font-medium text-lg">حول جداول الإكسيل إلى بيانات برمجية منظمة فوراً.</p>
+            </header>
+
+            <div id="dropZone" class="drop-zone p-12 text-center cursor-pointer mb-8 group">
+                <input type="file" id="fileInput" class="hidden" accept=".xlsx, .xls">
+                <div class="text-5xl mb-4 group-hover:scale-110 transition-transform">📂</div>
+                <p class="text-xl font-bold text-slate-700 mb-2">اسحب الملف هنا</p>
+                <p class="text-slate-400">أو انقر لتصفح ملفات جهازك</p>
+                <p id="fileName" class="text-blue-600 mt-4 font-bold hidden"></p>
+            </div>
+
+            <button onclick="uploadFile()" id="convertBtn" class="btn-neon w-full text-white py-5 rounded-2xl font-black text-xl mb-10">
+                بدء التحويل الآن ⚡
+            </button>
+
+            <div class="mt-4 p-4 border-2 border-slate-50 rounded-2xl text-slate-300 text-center font-bold tracking-widest text-xs">
+                AD ADVERTISING SPACE
+            </div>
+
+            <div id="resultArea" class="hidden mt-12 pt-8 border-t border-slate-100">
+                <div class="flex justify-between items-center mb-6">
+                    <span class="bg-green-100 text-green-700 px-4 py-2 rounded-full font-black text-sm">تم التحويل بنجاح! ✅</span>
+                    <button onclick="copyJson()" class="bg-slate-900 text-white text-xs px-5 py-2.5 rounded-xl hover:bg-slate-800 transition shadow-lg">نسخ الكود</button>
+                </div>
+                <div class="relative">
+                    <pre id="jsonOutput" class="bg-slate-900 text-blue-300 p-8 rounded-[2rem] overflow-x-auto text-sm leading-relaxed max-h-96 shadow-2xl custom-scrollbar"></pre>
+                </div>
+            </div>
+        </div>
+
+        <footer class="text-center mt-12 text-slate-400 font-medium text-sm">
+            نحن لا نقوم بتخزين ملفاتك. تتم المعالجة في الذاكرة وتُحذف فوراً.
+        </footer>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileNameDisplay = document.getElementById('fileName');
+
+        dropZone.onclick = () => fileInput.click();
+
+        fileInput.onchange = () => {
+            if (fileInput.files[0]) {
+                fileNameDisplay.innerText = "الملف المختار: " + fileInput.files[0].name;
+                fileNameDisplay.classList.remove('hidden');
+            }
+        };
+
+        async function uploadFile() {
+            const file = fileInput.files[0];
+            if(!file) return alert("الرجاء اختيار ملف أولاً!");
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const btn = document.getElementById('convertBtn');
+            const originalText = btn.innerText;
+            btn.innerText = "جاري المعالجة... ⏳";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/convert-excel', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await res.json();
+                
+                if(data.result) {
+                    document.getElementById('resultArea').classList.remove('hidden');
+                    document.getElementById('jsonOutput').innerText = data.result;
+                    btn.innerText = "تم التحويل! ✅";
+                    // سكرول تلقائي للنتيجة
+                    document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    alert(data.error || "خطأ غير معروف");
+                    btn.innerText = originalText;
+                }
+            } catch (err) {
+                alert("تعذر الاتصال بالسيرفر");
+                btn.innerText = originalText;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function copyJson() {
+            const code = document.getElementById('jsonOutput').innerText;
+            navigator.clipboard.writeText(code);
+            alert("تم نسخ الـ JSON بنجاح!");
+        }
+    </script>
+</body>
+</html>

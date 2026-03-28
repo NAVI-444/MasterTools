@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MasterTools - PDF Suite Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <script src="https://unpkg.com/tesseract.js@v4.0.1/dist/tesseract.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body { background: #f8fafc; color: #1e293b; font-family: 'Inter', sans-serif; }
+        .neon-card { background: white; border-radius: 2.5rem; border: 2px solid transparent; transition: 0.3s; box-shadow: 0 10px 40px rgba(0,0,0,0.03); }
+        .neon-card:hover { border-color: rgb(84, 174, 248); }
+        .drop-zone { border: 2px dashed #fee2e2; border-radius: 2rem; transition: 0.3s; background: #fffafa; cursor: pointer; }
+        .drop-zone:hover { background: #fef2f2; border-color: #ef4444; }
+        .tab-btn { transition: 0.3s; border-bottom: 3px solid transparent; white-space: nowrap; font-weight: 600; color: #94a3b8; padding: 0.5rem 1rem; }
+        .tab-btn.active { border-color: #448eef; color: #ef4444; font-weight: 900; }
+        .btn-action { background: #fa3939; color: white; padding: 1rem; border-radius: 1.5rem; font-weight: 900; width: 100%; transition: 0.3s; margin-top: 1rem; }
+        .btn-action:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(239, 68, 68, 0.2); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .sortable-ghost { opacity: 0.3; background: #ef4444; }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+
+    <div class="max-w-5xl mx-auto">
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h1 class="text-3xl font-black text-slate-900">PDF <span class="text-red-500">Suite</span></h1>
+                <p class="text-slate-500 font-medium text-sm">أدوات ذكية تعمل محلياً بخصوصية 100%</p>
+            </div>
+            <a href="/" class="text-slate-400 font-bold hover:text-slate-900 transition">العودة للرئيسية ←</a>
+        </header>
+
+        <div class="neon-card p-6 md:p-10">
+            <div class="flex overflow-x-auto gap-4 mb-10 border-b border-slate-100 pb-4 no-scrollbar">
+                <button onclick="showTool('merge')" id="tab-merge" class="tab-btn active">دمج 📚</button>
+                <button onclick="showTool('organize')" id="tab-organize" class="tab-btn">تنظيم 🎨</button>
+                <button onclick="showTool('text')" id="tab-text" class="tab-btn">استخراج نص 📝</button>
+                <button onclick="showTool('unlock')" id="tab-unlock" class="tab-btn">فك القفل 🔓</button>
+                <button onclick="showTool('img2pdf')" id="tab-img2pdf" class="tab-btn">صور 🖼️</button>
+                <button onclick="showTool('lock')" id="tab-lock" class="tab-btn">قفل 🔐</button>
+                <button onclick="showTool('watermark')" id="tab-watermark" class="tab-btn">علامة مائية 🏷️</button>
+                <button onclick="showTool('compress')" id="tab-compress" class="tab-btn">ضغط 📉</button>
+            </div>
+
+            <div id="tool-merge" class="tool-section">
+                <input type="file" id="mergeInput" class="hidden" multiple accept=".pdf">
+                <div onclick="document.getElementById('mergeInput').click()" class="drop-zone p-16 text-center">
+                    <div class="text-5xl mb-4">📚</div>
+                    <p class="font-bold text-slate-700">اختر عدة ملفات لدمجها معاً</p>
+                </div>
+                <button onclick="executeAction('merge')" class="btn-action">بدء الدمج والتحميل</button>
+            </div>
+
+            <div id="tool-watermark" class="tool-section hidden">
+                <input type="file" id="watermarkInput" class="hidden" accept=".pdf">
+    
+                <div onclick="document.getElementById('watermarkInput').click()" 
+                    class="drop-zone p-12 text-center mb-6 border-purple-200 bg-purple-50 hover:bg-purple-100 group transition-all">
+                    <div class="text-5xl mb-4 group-hover:rotate-12 transition">🏷️</div>
+                    <p class="font-bold text-slate-700">ارفع ملف الـ PDF لإضافة بصمتك الخاصة</p>
+                    <p class="text-sm text-purple-500 mt-2" id="watermarkFileName"></p>
+                </div>
+
+                <div class="space-y-4">
+                    <input type="text" id="watermarkText" 
+                        class="w-full p-4 rounded-xl border border-slate-200 text-center focus:ring-2 focus:ring-purple-400 outline-none" 
+                        placeholder="اكتب النص هنا (مثلاً: MasterTools - سري)">
+                    
+                    <button onclick="executeAction('watermark')" 
+                            class="btn-action bg-purple-600 hover:bg-purple-700 w-full text-white font-bold py-4 rounded-xl shadow-lg transition">
+                        إضافة العلامة المائية وتحميل الملف
+                    </button>
+                </div>
+            </div>
+
+            <div id="tool-unlock" class="tool-section hidden">
+                <input type="file" id="unlockInput" class="hidden" accept=".pdf">
+                <div onclick="document.getElementById('unlockInput').click()" class="drop-zone p-12 text-center mb-6 border-green-200 bg-green-50">
+                    <div class="text-5xl mb-4">🔓</div>
+                    <p class="font-bold text-slate-700">ارفع الملف المحمي لإزالة كلمة السر منه نهائياً</p>
+                </div>
+                <input type="password" id="unlockPass" class="w-full p-4 mb-4 rounded-xl border border-slate-200 text-center outline-none focus:ring-2 focus:ring-green-400" placeholder="أدخل كلمة السر الحالية للملف">
+                <button onclick="executeAction('unlock')" class="btn-action bg-green-500 hover:bg-green-600">إزالة الحماية وتحميل النسخة المفتوحة</button>
+            </div>
+
+            <div id="tool-organize" class="tool-section hidden">
+                <input type="file" id="organizeInput" class="hidden" accept=".pdf">
+                <div id="org-drop-zone" onclick="document.getElementById('organizeInput').click()" class="drop-zone p-12 text-center mb-6">
+                    <div class="text-5xl mb-4">🎨</div>
+                    <p class="font-bold text-slate-700">ارفع ملف PDF لإعادة ترتيب صفحاته مرئياً</p>
+                </div>
+                <div id="org-workspace" class="hidden bg-slate-900 rounded-[2rem] p-6 shadow-inner">
+                    <div class="flex justify-between items-center mb-4 px-2 text-white">
+                        <span class="text-xs font-bold opacity-50 italic">Select the desired pages on the left | اسحب الصفحة نحو اليسار</span>
+                        <button onclick="resetOrganize()" class="text-xs text-red-400 font-bold hover:underline">إلغاء ✕</button>
+                    </div>
+                    <div id="pages-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 mb-6 max-h-[500px] overflow-y-auto p-2 no-scrollbar"></div>
+                    <button onclick="executeAction('reorder')" class="btn-action">حفظ الترتيب الجديد</button>
+                </div>
+            </div>
+
+            <div id="tool-text" class="tool-section hidden">
+                <input type="file" id="ocrInput" class="hidden" accept=".pdf">
+                <div onclick="document.getElementById('ocrInput').click()" class="drop-zone p-12 text-center mb-6">
+                    <div class="text-5xl mb-4">🔍</div>
+                    <p class="font-bold text-slate-700">استخراج النصوص من الصور والـ PDF</p>
+                </div>
+                <button onclick="startOCR()" class="btn-action">بدء التحليل الذكي</button>
+                <textarea id="ocrResult" class="hidden w-full h-64 mt-6 p-6 bg-slate-50 rounded-2xl border border-slate-200 outline-none text-right font-medium leading-relaxed" placeholder="النتيجة تظهر هنا..."></textarea>
+            </div>
+
+            <div id="tool-img2pdf" class="tool-section hidden">
+                <input type="file" id="imgInput" class="hidden" multiple accept="image/*">
+                <div onclick="document.getElementById('imgInput').click()" class="drop-zone p-16 text-center">
+                    <div class="text-5xl mb-4">🖼️</div>
+                    <p class="font-bold text-slate-700">حول صورك إلى ملف PDF</p>
+                </div>
+                <button onclick="executeAction('img2pdf')" class="btn-action">تحويل الصور</button>
+            </div>
+
+            <div id="tool-lock" class="tool-section hidden">
+                <input type="file" id="lockInput" class="hidden" accept=".pdf">
+                <div onclick="document.getElementById('lockInput').click()" class="drop-zone p-12 text-center mb-6">
+                    <div class="text-5xl mb-4">🔐</div>
+                    <p class="font-bold text-slate-700">اختر ملفاً لإضافة كلمة سر</p>
+                </div>
+                <input type="password" id="pdfPass" class="w-full p-4 rounded-xl border border-slate-200 text-center focus:ring-2 focus:ring-red-400 outline-none" placeholder="أدخل كلمة السر">
+                <button onclick="executeAction('lock')" class="btn-action">تشفير وحماية</button>
+            </div>
+
+            <div id="tool-compress" class="tool-section hidden text-center">
+                <input type="file" id="compressInput" class="hidden" accept=".pdf">
+                <div onclick="document.getElementById('compressInput').click()" class="drop-zone p-16 text-center">
+                    <div class="text-5xl mb-4">📉</div>
+                    <p class="font-bold text-slate-700">تقليل حجم الملف</p>
+                </div>
+                <button onclick="executeAction('compress')" class="btn-action">بدء الضغط</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loader" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[9999] flex items-center justify-center hidden">
+        <div class="bg-white p-10 rounded-[2.5rem] text-center max-w-sm w-full mx-4 shadow-2xl">
+            <div class="text-6xl mb-6 animate-bounce">⚡</div>
+            <h3 class="text-2xl font-black mb-2">جاري العمل...</h3>
+            <p id="loader-status" class="text-slate-500 text-sm mb-6 font-bold">يتم المعالجة الآن بخصوصية 🛡️</p>
+            <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden border">
+                <div id="loader-bar" class="bg-red-500 h-full w-0 transition-all duration-500"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+
+        // تبديل الأدوات
+        function showTool(tool) {
+            document.querySelectorAll('.tool-section').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tool-' + tool).classList.remove('hidden');
+            document.getElementById('tab-' + tool).classList.add('active');
+        }
+
+        // --- منطق التنظيم المرئي (Organize Logic) ---
+        document.getElementById('organizeInput').onchange = async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const loader = document.getElementById('loader');
+            const grid = document.getElementById('pages-grid');
+            loader.classList.remove('hidden');
+            grid.innerHTML = '';
+            
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+                
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const viewport = page.getViewport({scale: 0.3});
+                    const canvas = document.createElement('canvas');
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
+                    await page.render({canvasContext: canvas.getContext('2d'), viewport: viewport}).promise;
+
+                    const div = document.createElement('div');
+                    div.className = "bg-slate-800 p-2 rounded-xl cursor-move border-2 border-transparent hover:border-red-500 transition relative group shadow-lg";
+                    div.setAttribute('data-id', i - 1);
+                    div.innerHTML = `
+                        <img src="${canvas.toDataURL()}" class="rounded-lg w-full">
+                        <span class="absolute top-1 right-1 bg-red-500 text-white text-[10px] px-2 py-1 rounded font-black shadow-md">ص ${i}</span>
+                    `;
+                    grid.appendChild(div);
+                }
+
+                new Sortable(grid, { animation: 150, ghostClass: 'sortable-ghost' });
+                document.getElementById('org-drop-zone').classList.add('hidden');
+                document.getElementById('org-workspace').classList.remove('hidden');
+            } catch (err) {
+                alert("تعذر قراءة الملف.");
+            }
+            loader.classList.add('hidden');
+        };
+
+        function resetOrganize() {
+            document.getElementById('organizeInput').value = '';
+            document.getElementById('org-workspace').classList.add('hidden');
+            document.getElementById('org-drop-zone').classList.remove('hidden');
+        }
+
+        // --- تنفيذ العمليات (Action Executor) ---
+        async function executeAction(type) {
+            const loader = document.getElementById('loader');
+            const bar = document.getElementById('loader-bar');
+            const formData = new FormData();
+            let url = '';
+            let fileName = `MasterTools_${type}_${Date.now()}.pdf`;
+
+            try {
+                // --- 1. تجميع البيانات بناءً على نوع الأداة ---
+                
+                if (type === 'merge') {
+                    const files = document.getElementById('mergeInput').files;
+                    if (files.length < 2) return alert("اختر ملفين على الأقل للدمج!");
+                    for (let f of files) formData.append('files', f);
+                    url = '/api/merge-pdf';
+
+                } else if (type === 'img2pdf') {
+                    const files = document.getElementById('imgInput').files;
+                    if (files.length === 0) return alert("اختر صوراً أولاً!");
+                    for (let f of files) formData.append('files', f);
+                    url = '/api/img-to-pdf';
+
+                } else if (type === 'lock') {
+                    const file = document.getElementById('lockInput').files[0];
+                    const pass = document.getElementById('pdfPass').value;
+                    if (!file || !pass) return alert("يرجى اختيار ملف وإدخال كلمة سر للقفل!");
+                    formData.append('file', file);
+                    formData.append('password', pass);
+                    url = '/api/protect-pdf';
+
+                } else if (type === 'compress') {
+                    const file = document.getElementById('compressInput').files[0];
+                    if (!file) return alert("اختر ملفاً لضغطه!");
+                    formData.append('file', file);
+                    url = '/api/compress-pdf';
+
+                } else if (type === 'watermark') {
+                    const file = document.getElementById('watermarkInput').files[0];
+                    const text = document.getElementById('watermarkText').value;
+                    if (!file || !text) return alert("يرجى اختيار ملف وكتابة نص العلامة المائية!");
+                    formData.append('file', file);
+                    formData.append('text', text);
+                    url = '/api/watermark-pdf';
+
+                } else if (type === 'unlock') {
+                    const file = document.getElementById('unlockInput').files[0];
+                    const pass = document.getElementById('unlockPass').value;
+                    if (!file || !pass) return alert("يرجى اختيار الملف وإدخال كلمة السر لفك القفل!");
+                    formData.append('file', file);
+                    formData.append('password', pass);
+                    url = '/api/unlock-pdf';
+
+                } else if (type === 'reorder') {
+                    const file = document.getElementById('organizeInput').files[0];
+                    const items = document.getElementById('pages-grid').querySelectorAll('[data-id]');
+                    const newOrder = Array.from(items).map(item => item.getAttribute('data-id'));
+                    if (!file || newOrder.length === 0) return alert("لا يوجد ملف مرتب للحفظ!");
+                    formData.append('file', file);
+                    formData.append('pages_order', newOrder.join(','));
+                    url = '/api/reorder-pdf';
+                }
+
+                // --- 2. إرسال الطلب للسيرفر ---
+                
+                if (!url) return;
+
+                loader.classList.remove('hidden');
+                bar.style.width = '40%';
+
+                const response = await fetch(url, { method: 'POST', body: formData });
+                bar.style.width = '80%';
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const a = document.createElement('a');
+                    const downloadUrl = window.URL.createObjectURL(blob);
+                    a.href = downloadUrl;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(downloadUrl);
+                    bar.style.width = '100%';
+                } else {
+                    const errorData = await response.json();
+                    alert("خطأ: " + (errorData.error || "فشل معالجة الملف"));
+                }
+
+            } catch (error) {
+                console.error("Fetch error:", error);
+                alert("تعذر الاتصال بالسيرفر. تأكد من تشغيل app.py");
+            } finally {
+                setTimeout(() => {
+                    loader.classList.add('hidden');
+                    bar.style.width = '0%';
+                }, 600);
+            }
+        }
+        // --- OCR Logic ---
+        async function startOCR() {
+            const file = document.getElementById('ocrInput').files[0];
+            if(!file) return alert("اختر ملفاً");
+            const loader = document.getElementById('loader');
+            const resultArea = document.getElementById('ocrResult');
+            loader.classList.remove('hidden');
+
+            try {
+                const worker = await Tesseract.createWorker();
+                await worker.loadLanguage('ara+eng');
+                await worker.initialize('ara+eng');
+
+                const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
+                let text = "";
+                const limit = Math.min(pdf.numPages, 5); // حد أقصى 5 صفحات لضمان السرعة
+
+                for(let i=1; i<=limit; i++) {
+                    const page = await pdf.getPage(i);
+                    const viewport = page.getViewport({scale: 1.5});
+                    const canvas = document.createElement('canvas');
+                    await page.render({canvasContext: canvas.getContext('2d'), viewport: viewport}).promise;
+                    const result = await worker.recognize(canvas.toDataURL('image/png'));
+                    text += `[صفحة ${i}]\n${result.data.text}\n\n`;
+                }
+                resultArea.value = text;
+                resultArea.classList.remove('hidden');
+                await worker.terminate();
+            } catch (e) {
+                alert("فشل استخراج النص.");
+            }
+            loader.classList.add('hidden');
+        }
+
+        document.getElementById('watermarkInput').addEventListener('change', function(e) {
+        const fileName = e.target.files[0]?.name || "";
+        document.getElementById('watermarkFileName').innerText = "تم اختيار: " + fileName;
+    });
+        
+    </script>
+</body>
+</html>
